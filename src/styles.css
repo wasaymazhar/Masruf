@@ -1224,3 +1224,23 @@ button:disabled {
   nav button[aria-current="page"] { outline: 2px solid Highlight; }
   #tab-bar-root [role="tab"][aria-selected="true"] { outline: 2px solid Highlight; }
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
+:root.theme-animating body,
+:root.theme-animating .surface-card,
+:root.theme-animating .account-card,
+:root.theme-animating .hero-card,
+:root.theme-animating nav,
+:root.theme-animating #tab-bar-root [data-glass-host],
+:root.theme-animating dialog,
+:root.theme-animating button {
+  transition: background .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+

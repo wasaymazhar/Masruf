@@ -40,6 +40,35 @@ function applyThemePreference(mode) {
     writePreference(THEME_KEY, next);
   }
 }
+function switchThemeWithRipple(mode, originElement, clickEvent) {
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const rect = originElement?.getBoundingClientRect?.();
+  const x = clickEvent?.clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+  const y = clickEvent?.clientY || (rect ? rect.top + rect.height / 2 : 0);
+  const endRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y),
+  );
+  if (reducedMotion || typeof document.startViewTransition !== "function") {
+    if (!reducedMotion) {
+      document.documentElement.classList.add("theme-animating");
+      setTimeout(() => document.documentElement.classList.remove("theme-animating"), 400);
+    }
+    applyThemePreference(mode);
+    render();
+    return;
+  }
+  const transition = document.startViewTransition(() => {
+    applyThemePreference(mode);
+    render();
+  });
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+      { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+    );
+  }).catch(() => {});
+}
 function readPreference(key) {
   try { return localStorage.getItem(key); }
   catch { return null; }
@@ -1445,8 +1474,7 @@ document.addEventListener("click", async (event) => {
     $("#open-settings")?.focus({ preventScroll: true });
   }
   if (button.id === "toggle-theme") {
-    applyThemePreference(isEffectiveLightTheme() ? "dark" : "light");
-    render();
+    switchThemeWithRipple(isEffectiveLightTheme() ? "dark" : "light", button, event);
   }
   if (button.id === "open-tutorial") openTutorial();
   if (button.id === "tutorial-previous" && tutorialStep > 0) {
@@ -1529,8 +1557,7 @@ document.addEventListener("click", async (event) => {
     });
   if (button.id === "theme-settings") ask("Theme", `<label><small>Appearance</small><select name="theme">${options([["system", "System (automatic)"], ["light", "Light"], ["dark", "Dark"]], getThemePreference())}</select></label>
     <small>Choose Light or Dark anytime, or follow your device setting automatically.</small>`, async (values) => {
-    applyThemePreference(values.theme);
-    render();
+    switchThemeWithRipple(values.theme, button);
     notify("Theme updated.", "success");
   });
   if (button.id === "privacy-lock-settings") ask("Privacy lock", `<label><small>Lock after inactivity</small><select name="minutes">${options([["0", "Off"], ["1", "1 minute"], ["5", "5 minutes"], ["15", "15 minutes"]], String(privacyLock.getIdleMinutes()))}</select></label>
