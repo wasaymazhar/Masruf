@@ -50,11 +50,11 @@ function requestDriveAccess(clientId) {
 export async function uploadBackupToGoogleDrive(clientId, backup) {
   if (!clientId) throw new Error("Google Drive backup is not configured for this deployment yet.");
   const accessToken = await requestDriveAccess(clientId);
-  const boundary = `keihi_${crypto.randomUUID().replaceAll("-", "")}`;
+  const boundary = `masruf_${crypto.randomUUID().replaceAll("-", "")}`;
   const metadata = {
-    name: `keihi-${localDate()}.json`,
+    name: `masruf-${localDate()}.json`,
     mimeType: "application/json",
-    description: "Keihi personal data backup",
+    description: "Masruf personal data backup",
   };
   const body = [
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,

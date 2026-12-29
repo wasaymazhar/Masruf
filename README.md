@@ -1,4 +1,4 @@
-# Keihi
+# Masruf
 
 An offline-friendly expense, account, and loan tracker PWA backed by Firebase. New users create their own accounts; saved accounts from existing users are preserved.
 

@@ -16,9 +16,9 @@ import {
 const $ = (selector) => document.querySelector(selector);
 const privacyLock = new PrivacyLockController(auth, $("#dlg"));
 const COLORS = ["#8298ad", "#8b9b91", "#9d8f7d", "#8987a1", "#9b858a", "#728f98", "#929978"];
-const ANALYTICS_CONSENT_KEY = "keihi-analytics-consent";
-const ERROR_CONSENT_KEY = "keihi-error-monitoring-consent";
-const HERO_BALANCE_CACHE_PREFIX = "keihi-hero-balance-v1:";
+const ANALYTICS_CONSENT_KEY = "masruf-analytics-consent";
+const ERROR_CONSENT_KEY = "masruf-error-monitoring-consent";
+const HERO_BALANCE_CACHE_PREFIX = "masruf-hero-balance-v1:";
 function readPreference(key) {
   try { return localStorage.getItem(key); }
   catch { return null; }
@@ -298,8 +298,8 @@ async function runButtonAction(button, label, action, errorMessage, compact = fa
 }
 
 function loadingState() {
-  return `<div class="loading-state" role="status" aria-label="Loading Keihi">
-    <span class="loading-wordmark" aria-hidden="true">KEIHI<span class="loading-wordmark-fill">KEIHI</span></span>
+  return `<div class="loading-state" role="status" aria-label="Loading Masruf">
+    <span class="loading-wordmark" aria-hidden="true">MASRUF<span class="loading-wordmark-fill">MASRUF</span></span>
   </div>`;
 }
 
@@ -327,7 +327,7 @@ function revealHomeFromLoader(sourceRect) {
 
   const clone = document.createElement("span");
   clone.className = "kharcha-reveal-brand";
-  clone.textContent = "KEIHI";
+  clone.textContent = "MASRUF";
   clone.setAttribute("aria-hidden", "true");
   clone.style.left = `${sourceRect.left}px`;
   clone.style.top = `${sourceRect.top}px`;
@@ -777,7 +777,7 @@ function openLoans() {
 function pageHeader(title, subtitle) {
   const isHome = title === "Overview";
   return `<header class="app-topbar${isHome ? " app-topbar--home" : ""}">
-    <div class="brand"><span class="brand-mark">${ICONS.wallet}</span><span><span class="brand-name">KEIHI</span><span class="brand-caption">Your money, in balance</span></span></div>
+    <div class="brand"><span class="brand-mark">${ICONS.wallet}</span><span><span class="brand-name">MASRUF</span><span class="brand-caption">Your money, in balance</span></span></div>
     <div class="topbar-actions"><button id="open-tutorial" class="icon-button" type="button" aria-label="Tutorial" title="Tutorial"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.4c-.9 1.1-2.2 1.4-2.2 3.1M12 17.5h.01"/></svg></button>
     <button id="open-settings" class="icon-button${settingsView ? " is-current" : ""}" type="button" aria-label="Settings" title="Settings"${settingsView ? ' aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button></div>
   </header>${isHome ? "" : `<h1 class="page-heading" tabindex="-1">${escapeHtml(title)}</h1><p class="page-subtitle">${escapeHtml(subtitle)}</p>`}`;
@@ -805,7 +805,7 @@ function renderSettings() {
         <button id="export" class="secondary settings-action" type="button"><span>Export backup</span><span class="account-edit-mark" aria-hidden="true">${ICONS.chevronRight}</span></button>
         <button id="import" class="secondary settings-action" type="button"><span>Restore backup</span><span class="account-edit-mark" aria-hidden="true">${ICONS.chevronRight}</span></button>
         <button id="drive-backup" class="secondary settings-action" type="button">${import.meta.env.VITE_GOOGLE_CLIENT_ID ? "Back up to Google Drive" : "Google Drive backup · setup needed"}</button>
-        <small>Drive backup is manual. It requests access only to files created or opened by Keihi; no Drive access token is saved.</small>
+        <small>Drive backup is manual. It requests access only to files created or opened by Masruf; no Drive access token is saved.</small>
       </section>
       <section class="surface-card settings-panel"><div class="section-heading"><div><h2>Privacy and account</h2><p>Optional analytics and sign-in controls.</p></div></div>
         <button id="analytics-toggle" class="secondary settings-action" type="button">${analyticsEnabled() ? "Disable" : "Enable"} analytics</button>
@@ -882,7 +882,7 @@ function exportMonthlyReport() {
   const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `keihi-report-${reportMonth}.csv`;
+  link.download = `masruf-report-${reportMonth}.csv`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   notify(`Monthly report for ${reportMonth} downloaded.`, "success");
@@ -982,7 +982,7 @@ function renderHome() {
         <div class="section-heading"><div><h2>Recurring items</h2><p>Monthly expenses and income</p></div>
           <button id="new-recurring" class="icon-button" type="button" aria-label="Add recurring item"${activeAccounts.length ? "" : " disabled"}>${ICONS.plus}</button></div>
         ${state.recurring.length ? state.recurring.map((rule) => `<div class="recurring-item"><span class="item-copy"><b>${escapeHtml(rule.note || (rule.type === "out" ? rule.cat : "Income"))}</b><small>${escapeHtml(rule.active === false ? "Paused" : `Every month on day ${rule.day}`)} · ${escapeHtml(accountName(rule.acc))}</small></span><div class="recurring-actions"><b class="item-amount">${escapeHtml(formatMoney(rule.amt, state.accounts.find((account) => account.id === rule.acc)?.currency || "PKR"))}</b><button class="secondary" type="button" data-recurring="${escapeHtml(rule.id)}">${rule.active === false ? "Resume" : "Pause"}</button><button class="delete-entry" type="button" data-recurring-delete="${escapeHtml(rule.id)}" aria-label="Delete ${escapeHtml(rule.note || (rule.type === "out" ? rule.cat : "recurring item"))}">Delete</button></div></div>`).join("") : emptyState("No recurring items", "Add a monthly expense or income to create entries automatically.")}
-        <small>Keihi creates one entry per scheduled month when you open the app online. You can edit or delete generated entries in Activity.</small>
+        <small>Masruf creates one entry per scheduled month when you open the app online. You can edit or delete generated entries in Activity.</small>
       </div>
     </section>
     <section class="dashboard-section dashboard-column overview-column">
@@ -1279,7 +1279,7 @@ async function setErrorMonitoringConsent(enabled) {
 
 function createBackup() {
   return {
-    format: "keihi-backup",
+    format: "masruf-backup",
     version: 1,
     exportedAt: new Date().toISOString(),
     settings: state,
@@ -1292,7 +1292,7 @@ function exportBackup() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `keihi-${today()}.json`;
+  link.download = `masruf-${today()}.json`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   notify("Backup downloaded.", "success");
@@ -1353,7 +1353,7 @@ function showSignIn() {
   $("#view-content").innerHTML = `<section id="login-shell">
     <div class="surface-card auth-card">
       <span class="brand-mark">${ICONS.wallet}</span>
-      <h1>Keihi</h1>
+      <h1>Masruf</h1>
       <p>A little more clarity, every day.</p>
       <form id="login">
         <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
@@ -1495,7 +1495,7 @@ document.addEventListener("click", async (event) => {
       await saveSettings({ ...state, displayCurrency: currency });
     });
   if (button.id === "privacy-lock-settings") ask("Privacy lock", `<label><small>Lock after inactivity</small><select name="minutes">${options([["0", "Off"], ["1", "1 minute"], ["5", "5 minutes"], ["15", "15 minutes"]], String(privacyLock.getIdleMinutes()))}</select></label>
-    <small>Keihi locks after the selected idle time. Reloading or switching apps does not force a lock.</small>`, async (values) => {
+    <small>Masruf locks after the selected idle time. Reloading or switching apps does not force a lock.</small>`, async (values) => {
       privacyLock.setIdleMinutes(values.minutes);
       render();
       notify(Number(values.minutes) ? "Privacy lock updated." : "Privacy lock turned off.", "success");

@@ -67,7 +67,7 @@ describe("account and month summaries", () => {
     delete oldSettings.budgets;
     expect(normalizeSettings(oldSettings).budgets).toEqual({});
     expect(validateBackup({
-      format: "keihi-backup",
+      format: "masruf-backup",
       version: 1,
       settings: oldSettings,
       entries: [{ ...validExpense, acc: oldSettings.accounts[0].id }],
@@ -76,7 +76,7 @@ describe("account and month summaries", () => {
 
   it("rejects backups with mismatched account references or malformed settings", () => {
     const backup = {
-      format: "keihi-backup",
+      format: "masruf-backup",
       version: 1,
       settings: createDefaultSettings(),
       entries: [validExpense],

@@ -140,7 +140,7 @@ export function summarizeMonth(entries, month) {
 }
 
 export function validateBackup(backup) {
-  if (!backup || backup.format !== "keihi-backup" || backup.version !== 1
+  if (!backup || backup.format !== "masruf-backup" || backup.version !== 1
     || !Array.isArray(backup.entries) || backup.entries.length > MAX_BACKUP_ENTRIES
     || !backup.settings || !Array.isArray(backup.settings.accounts)) {
     return `This backup is not supported or contains too many entries (maximum ${MAX_BACKUP_ENTRIES}).`;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "keihi-__BUILD_VERSION__";
+const CACHE_NAME = "masruf-__BUILD_VERSION__";
 const CORE_ASSETS = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png", /* __BUILD_ASSETS__ */];
 
 self.addEventListener("install", (event) => {
@@ -10,7 +10,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((names) => Promise.all(names
-        .filter((name) => (name === "keihi" || name.startsWith("keihi-")) && name !== CACHE_NAME)
+        .filter((name) => (name === "masruf" || name.startsWith("masruf-")) && name !== CACHE_NAME)
         .map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
   );

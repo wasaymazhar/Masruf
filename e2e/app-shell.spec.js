@@ -17,7 +17,7 @@ test("built app loads its sign-in flow and PWA assets", async ({ page }) => {
     if (request.url().includes("firebase-firestore")) firestoreRequests.push(request.url());
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Keihi" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Masruf" })).toBeVisible();
   await expect(page.getByPlaceholder("you@example.com")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Forgot password?" })).toBeVisible();
   const dock = page.locator(".bottom-dock");
@@ -30,12 +30,12 @@ test("built app loads its sign-in flow and PWA assets", async ({ page }) => {
   const manifest = await page.request.get("/manifest.json");
   expect(manifest.ok()).toBe(true);
   const manifestData = await manifest.json();
-  expect(manifestData.name).toBe("Keihi");
+  expect(manifestData.name).toBe("Masruf");
   expect(manifestData.theme_color).toBe("#111820");
 
   const worker = await page.request.get("/sw.js");
   expect(worker.ok()).toBe(true);
-  expect(await worker.text()).toContain("keihi-");
+  expect(await worker.text()).toContain("masruf-");
   expect(await page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]').getAttribute("content")).toBe("#111820");
 });
 
@@ -74,7 +74,7 @@ test("sign-in layout adapts to narrow phones through large desktop", async ({ pa
 
   for (const width of [260, 320, 360, 390, 600, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(page.getByRole("heading", { name: "Keihi" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Masruf" })).toBeVisible();
     const dock = page.locator(".bottom-dock");
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
@@ -136,8 +136,8 @@ test("production service worker precaches the tab bar for offline use", async ({
     await page.goto("/");
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     const tabBarAsset = await page.evaluate(async () => {
-      const cacheName = (await caches.keys()).find((name) => name.startsWith("keihi-"));
-      if (!cacheName) throw new Error("The Keihi service worker cache is missing.");
+      const cacheName = (await caches.keys()).find((name) => name.startsWith("masruf-"));
+      if (!cacheName) throw new Error("The Masruf service worker cache is missing.");
       const keys = await (await caches.open(cacheName)).keys();
       return keys.map((request) => new URL(request.url).pathname)
         .find((pathname) => /liquid-tabbar-[^/]+\.js$/.test(pathname));

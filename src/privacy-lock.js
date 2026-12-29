@@ -3,7 +3,7 @@ import {
   EmailAuthProvider, GoogleAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, signOut,
 } from "firebase/auth";
 
-const IDLE_MINUTES_KEY = "keihi-privacy-lock-minutes";
+const IDLE_MINUTES_KEY = "masruf-privacy-lock-minutes";
 const DEFAULT_IDLE_MINUTES = 5;
 const VALID_IDLE_MINUTES = [0, 1, 5, 15];
 
@@ -93,7 +93,7 @@ export class PrivacyLockController {
         ? "Verify with Google to continue. Your session stays signed in."
         : "Enter your account password to continue. Your session stays signed in.";
     this.lockDialog.innerHTML = `<form class="privacy-lock-form" aria-labelledby="privacy-lock-title">
-      <h2 id="privacy-lock-title">Keihi is locked</h2>
+      <h2 id="privacy-lock-title">Masruf is locked</h2>
       <p>${unlockPrompt}</p>
       ${hasPassword ? `<label for="privacy-lock-password">Password</label>
       <input id="privacy-lock-password" name="password" type="password" autocomplete="current-password" required>` : ""}
@@ -146,7 +146,7 @@ export class PrivacyLockController {
     } catch (unlockError) {
       error.textContent = unlockError.code === "auth/too-many-requests"
         ? "Too many attempts. Wait a little, then try again."
-        : "That password did not unlock Keihi. Check it and try again.";
+        : "That password did not unlock Masruf. Check it and try again.";
     } finally {
       finish();
       if (form.isConnected && this.locked) passwordInput.focus();
