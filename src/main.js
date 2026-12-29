@@ -19,6 +19,27 @@ const COLORS = ["#8298ad", "#8b9b91", "#9d8f7d", "#8987a1", "#9b858a", "#728f98"
 const ANALYTICS_CONSENT_KEY = "masruf-analytics-consent";
 const ERROR_CONSENT_KEY = "masruf-error-monitoring-consent";
 const HERO_BALANCE_CACHE_PREFIX = "masruf-hero-balance-v1:";
+const THEME_KEY = "masruf-theme";
+function getThemePreference() {
+  const saved = readPreference(THEME_KEY);
+  return saved === "light" || saved === "dark" ? saved : "system";
+}
+function isEffectiveLightTheme() {
+  const pref = getThemePreference();
+  if (pref === "light") return true;
+  if (pref === "dark") return false;
+  return window.matchMedia?.("(prefers-color-scheme: light)").matches ?? false;
+}
+function applyThemePreference(mode) {
+  const next = mode === "light" || mode === "dark" ? mode : "system";
+  if (next === "system") {
+    delete document.documentElement.dataset.theme;
+    clearPreference(THEME_KEY);
+  } else {
+    document.documentElement.dataset.theme = next;
+    writePreference(THEME_KEY, next);
+  }
+}
 function readPreference(key) {
   try { return localStorage.getItem(key); }
   catch { return null; }
@@ -776,9 +797,14 @@ function openLoans() {
 
 function pageHeader(title, subtitle) {
   const isHome = title === "Overview";
+  const light = isEffectiveLightTheme();
+  const themeIcon = light
+    ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>'
+    : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
   return `<header class="app-topbar${isHome ? " app-topbar--home" : ""}">
     <div class="brand"><span class="brand-mark">${ICONS.wallet}</span><span><span class="brand-name">MASRUF</span><span class="brand-caption">Your money, in balance</span></span></div>
-    <div class="topbar-actions"><button id="open-tutorial" class="icon-button" type="button" aria-label="Tutorial" title="Tutorial"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.4c-.9 1.1-2.2 1.4-2.2 3.1M12 17.5h.01"/></svg></button>
+    <div class="topbar-actions"><button id="toggle-theme" class="icon-button" type="button" aria-label="${light ? "Switch to dark mode" : "Switch to light mode"}" title="${light ? "Switch to dark mode" : "Switch to light mode"}">${themeIcon}</button>
+    <button id="open-tutorial" class="icon-button" type="button" aria-label="Tutorial" title="Tutorial"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.4c-.9 1.1-2.2 1.4-2.2 3.1M12 17.5h.01"/></svg></button>
     <button id="open-settings" class="icon-button${settingsView ? " is-current" : ""}" type="button" aria-label="Settings" title="Settings"${settingsView ? ' aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button></div>
   </header>${isHome ? "" : `<h1 class="page-heading" tabindex="-1">${escapeHtml(title)}</h1><p class="page-subtitle">${escapeHtml(subtitle)}</p>`}`;
 }
@@ -791,6 +817,8 @@ function renderSettings() {
     <span class="settings-account-copy"><b>${escapeHtml(account.name)}</b><small>${status} · ${escapeHtml(showAmount(balance(account), currency))}</small></span>
     <span class="account-edit-mark" aria-hidden="true">${ICONS.chevronRight}</span></button>`;
   }).join("");
+  const themePref = getThemePreference();
+  const themeLabel = themePref === "system" ? "System" : themePref === "light" ? "Light" : "Dark";
   return `${pageHeader("Settings", "Preferences, privacy, and account management.")}
     <button id="settings-back" class="secondary settings-back" type="button" aria-label="Back to previous screen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/><path d="M8 12h12"/></svg><span>Back</span></button>
     <div class="settings-grid">
@@ -798,6 +826,7 @@ function renderSettings() {
         ${accountRows ? `<div class="settings-account-list">${accountRows}</div>` : `${emptyState("No accounts yet", "Add your first account to start tracking your money.")}<button id="first-account" class="primary" type="button">Create your first account</button>`}
       </section>
       <section class="surface-card settings-panel"><div class="section-heading"><div><h2>Preferences</h2><p>Things you rarely need to change.</p></div></div>
+        <button id="theme-settings" class="secondary settings-action" type="button"><span>Theme</span><b>${themeLabel}</b></button>
         <button id="display-currency" class="secondary settings-action" type="button"><span>Display currency</span><b>${escapeHtml(state.displayCurrency)}</b></button>
         <button id="privacy-lock-settings" class="secondary settings-action" type="button"><span>Privacy lock</span><b>${privacyLock.getIdleMinutes() ? `After ${privacyLock.getIdleMinutes()} min` : "Off"}</b></button>
       </section>
@@ -1415,6 +1444,10 @@ document.addEventListener("click", async (event) => {
     render();
     $("#open-settings")?.focus({ preventScroll: true });
   }
+  if (button.id === "toggle-theme") {
+    applyThemePreference(isEffectiveLightTheme() ? "dark" : "light");
+    render();
+  }
   if (button.id === "open-tutorial") openTutorial();
   if (button.id === "tutorial-previous" && tutorialStep > 0) {
     tutorialStep -= 1;
@@ -1494,6 +1527,12 @@ document.addEventListener("click", async (event) => {
       if (!/^[A-Z0-9]{3,5}$/.test(currency)) throw new Error("Enter a three to five character currency code.");
       await saveSettings({ ...state, displayCurrency: currency });
     });
+  if (button.id === "theme-settings") ask("Theme", `<label><small>Appearance</small><select name="theme">${options([["system", "System (automatic)"], ["light", "Light"], ["dark", "Dark"]], getThemePreference())}</select></label>
+    <small>Choose Light or Dark anytime, or follow your device setting automatically.</small>`, async (values) => {
+    applyThemePreference(values.theme);
+    render();
+    notify("Theme updated.", "success");
+  });
   if (button.id === "privacy-lock-settings") ask("Privacy lock", `<label><small>Lock after inactivity</small><select name="minutes">${options([["0", "Off"], ["1", "1 minute"], ["5", "5 minutes"], ["15", "15 minutes"]], String(privacyLock.getIdleMinutes()))}</select></label>
     <small>Masruf locks after the selected idle time. Reloading or switching apps does not force a lock.</small>`, async (values) => {
       privacyLock.setIdleMinutes(values.minutes);
