@@ -1,0 +1,14 @@
+#privacy-lock-dialog[data-privacy-locked]::backdrop {
+  background: var(--page, #111820);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#privacy-lock-dialog[data-privacy-locked] {
+  border-color: var(--line);
+}
+
+.privacy-lock-form > p:not(.form-error) {
+  margin: 0;
+  color: var(--muted);
+}

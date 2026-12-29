@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111820">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8edf2">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="A simple offline-friendly expense and loan tracker.">
+    <title>Keihi</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111820'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='%23347fff' stroke-opacity='.45' stroke-width='2'/%3E%3Cpath d='M16 21.5A5.5 5.5 0 0 1 21.5 16H48v32H21.5A5.5 5.5 0 0 1 16 42.5z' fill='none' stroke='%238dbbff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M16 22h26a6 6 0 0 1 6 6v2H38a4 4 0 0 0 0 8h10' fill='none' stroke='%238dbbff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='39.5' cy='34' r='2.5' fill='%23d2b36d'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+  </head>
+  <body>
+    <div class="bottom-dock" hidden>
+      <div id="tab-bar-fallback" class="tab-bar-fallback">
+        <nav aria-label="Primary navigation">
+          <div>
+            <button data-tab="home" type="button" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 10 8.5-7 8.5 7v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/></svg><span>Home</span></button>
+            <button data-tab="history" type="button" aria-label="History"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>History</span></button>
+            <button data-tab="loans" type="button" aria-label="Loans"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg><span>Loans</span></button>
+            <button data-tab="reports" type="button" aria-label="Reports"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg><span>Reports</span></button>
+          </div>
+        </nav>
+      </div>
+      <div id="tab-bar-root" hidden></div>
+      <div id="add-control" class="add-control">
+        <div id="add-menu" class="add-menu" role="group" aria-label="Choose an entry type" aria-hidden="true" hidden inert>
+          <button type="button" class="fan-action fan-spent" data-entry-type="out" aria-label="Record spending" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/><path d="M5 4h14"/></svg><span>Spent</span></button>
+          <button type="button" class="fan-action fan-transfer" data-entry-type="move" aria-label="Transfer between accounts" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg><span>Transfer</span></button>
+          <button type="button" class="fan-action fan-received" data-entry-type="in" aria-label="Record money received" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/><path d="M5 20h14"/></svg><span>Received</span></button>
+          <button type="button" class="fan-action fan-lent" data-entry-type="lend" aria-label="Record money lent" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8l5-5 5 5M5 15l7 6 7-6"/></svg><span>Lent</span></button>
+          <button type="button" class="fan-action fan-borrowed" data-entry-type="borrow" aria-label="Record money borrowed" tabindex="-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3M7 16l5 5 5-5M5 9l7-6 7 6"/></svg><span>Borrowed</span></button>
+        </div>
+        <button id="add" class="post-action" type="button" aria-label="Add entry" aria-expanded="false" aria-controls="add-menu" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Add</span>
+        </button>
+      </div>
+    </div>
+    <main id="view" aria-busy="true"><div id="view-content"><div class="loading-state" role="status" aria-label="Loading Keihi">
+      <span class="loading-wordmark" aria-hidden="true">KEIHI<span class="loading-wordmark-fill">KEIHI</span></span>
+    </div></div></main>
+    <p id="status" role="status" aria-live="polite" hidden></p>
+    <dialog id="dlg" aria-labelledby="dialog-title"></dialog>
+    <noscript>This app requires JavaScript to work.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
