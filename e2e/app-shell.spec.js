@@ -31,12 +31,12 @@ test("built app loads its sign-in flow and PWA assets", async ({ page }) => {
   expect(manifest.ok()).toBe(true);
   const manifestData = await manifest.json();
   expect(manifestData.name).toBe("Masruf");
-  expect(manifestData.theme_color).toBe("#111820");
+  expect(manifestData.theme_color).toBe("#0f1614");
 
   const worker = await page.request.get("/sw.js");
   expect(worker.ok()).toBe(true);
   expect(await worker.text()).toContain("masruf-");
-  expect(await page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]').getAttribute("content")).toBe("#111820");
+  expect(await page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]').getAttribute("content")).toBe("#0f1614");
 });
 
 test("sign-in layout adapts to narrow phones through large desktop", async ({ page }) => {
@@ -164,8 +164,8 @@ test("light and dark system appearances keep the sign-in flow readable", async (
       gold: getComputedStyle(document.documentElement).getPropertyValue("--gold").trim(),
     }));
     const expected = colorScheme === "dark"
-      ? { accent: "#347fff", gold: "#d2b36d" }
-      : { accent: "#2563eb", gold: "#9b7625" };
+      ? { accent: "#10b981", gold: "#d2b36d" }
+      : { accent: "#059669", gold: "#9b7625" };
     expect(palette).toEqual(expected);
   }
 });
