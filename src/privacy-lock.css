@@ -1,5 +1,5 @@
 #privacy-lock-dialog[data-privacy-locked]::backdrop {
-  background: var(--page, #111820);
+  background: var(--page, #0f1614);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -11,4 +11,214 @@
 .privacy-lock-form > p:not(.form-error) {
   margin: 0;
   color: var(--muted);
+}
+
+.privacy-lock-pin {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.pin-header {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.pin-header h2,
+.pin-header p {
+  margin: 0;
+}
+
+.pin-header p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pin-lock-badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.pin-lock-badge svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pin-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 22px;
+  margin: 4px 0;
+}
+
+.pin-dot {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
+}
+
+.pin-dot.is-filled {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  transform: scale(1.12);
+}
+
+.pin-dots.is-error {
+  animation: pin-shake .36s cubic-bezier(.36, .07, .19, .97);
+}
+
+.pin-dots.is-error .pin-dot {
+  border-color: var(--bad);
+  background: var(--bad);
+}
+
+@keyframes pin-shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.pin-error {
+  min-height: 20px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 70px);
+  gap: 12px 16px;
+  justify-content: center;
+}
+
+.pin-key {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 60px;
+  min-width: 70px;
+  min-height: 60px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-muted);
+  box-shadow: inset 0 1px rgb(255 255 255 / 6%);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 600;
+  transition: transform .1s ease, background .15s ease, border-color .15s ease;
+}
+
+.pin-key:hover:not(:disabled),
+.pin-key:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--accent-soft);
+}
+
+.pin-key:active {
+  transform: scale(.94);
+}
+
+.pin-key--action {
+  color: var(--accent-strong);
+}
+
+.pin-key--action svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pin-key-spacer {
+  width: 70px;
+  height: 60px;
+}
+
+.pin-bio-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 260px;
+}
+
+.pin-bio-cta svg {
+  width: 19px;
+  height: 19px;
+}
+
+.pin-footer-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.pin-footer-actions button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.privacy-settings-section {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.privacy-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.privacy-settings-row span {
+  display: grid;
+  gap: 2px;
+}
+
+.privacy-settings-row b {
+  font-size: 14px;
+}
+
+.privacy-settings-row small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.privacy-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.privacy-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.privacy-checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
 }

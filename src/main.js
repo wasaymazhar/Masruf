@@ -848,6 +848,12 @@ function renderSettings() {
   }).join("");
   const themePref = getThemePreference();
   const themeLabel = themePref === "system" ? "System" : themePref === "light" ? "Light" : "Dark";
+  const idleMinutes = privacyLock.getIdleMinutes();
+  const lockParts = [];
+  if (privacyLock.hasBiometrics()) lockParts.push("Face ID / Bio");
+  else if (privacyLock.hasPin()) lockParts.push(`${privacyLock.getPinLength()}-digit PIN`);
+  if (idleMinutes) lockParts.push(`${idleMinutes} min`);
+  const lockSummary = lockParts.length ? lockParts.join(" · ") : (privacyLock.getLockOnHide() ? "On reopen" : "Off");
   return `${pageHeader("Settings", "Preferences, privacy, and account management.")}
     <button id="settings-back" class="secondary settings-back" type="button" aria-label="Back to previous screen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/><path d="M8 12h12"/></svg><span>Back</span></button>
     <div class="settings-grid">
@@ -857,7 +863,7 @@ function renderSettings() {
       <section class="surface-card settings-panel"><div class="section-heading"><div><h2>Preferences</h2><p>Things you rarely need to change.</p></div></div>
         <button id="theme-settings" class="secondary settings-action" type="button"><span>Theme</span><b>${themeLabel}</b></button>
         <button id="display-currency" class="secondary settings-action" type="button"><span>Display currency</span><b>${escapeHtml(state.displayCurrency)}</b></button>
-        <button id="privacy-lock-settings" class="secondary settings-action" type="button"><span>Privacy lock</span><b>${privacyLock.getIdleMinutes() ? `After ${privacyLock.getIdleMinutes()} min` : "Off"}</b></button>
+        <button id="privacy-lock-settings" class="secondary settings-action" type="button"><span>Privacy lock</span><b>${lockSummary}</b></button>
       </section>
       <section class="surface-card settings-panel"><div class="section-heading"><div><h2>Data and backup</h2><p>Your data stays in your Firebase account.</p></div></div>
         <button id="export" class="secondary settings-action" type="button"><span>Export backup</span><span class="account-edit-mark" aria-hidden="true">${ICONS.chevronRight}</span></button>
@@ -1451,6 +1457,84 @@ function showSignIn() {
   };
 }
 
+function openPinSetupDialog() {
+  ask(privacyLock.hasPin() ? "Change PIN passcode" : "Set PIN passcode",
+    `<label><small>Enter a 4-digit or 6-digit numeric PIN</small><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="4 or 6 digits" required></label>
+     <label><small>Confirm PIN</small><input name="confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="Re-enter PIN" required></label>
+     <small>Your PIN is hashed and stored only on this device. You can always fall back to your account password.</small>`,
+    async (values) => {
+      const pin = String(values.pin ?? "").trim();
+      const confirm = String(values.confirm ?? "").trim();
+      if (!/^\d{4}$|^\d{6}$/.test(pin)) throw new Error("Enter a 4-digit or 6-digit numeric PIN.");
+      if (pin !== confirm) throw new Error("PINs do not match.");
+      await privacyLock.setPin(pin);
+      render();
+      notify("PIN passcode saved.", "success");
+    });
+}
+
+function openPrivacyLockDialog() {
+  const hasPin = privacyLock.hasPin();
+  const hasBio = privacyLock.hasBiometrics();
+  const bioSupported = privacyLock.isBiometricsSupported();
+  ask("Privacy lock",
+    `<label><small>Lock after inactivity</small><select name="minutes">${options([["0", "Off"], ["1", "1 minute"], ["5", "5 minutes"], ["15", "15 minutes"]], String(privacyLock.getIdleMinutes()))}</select></label>
+     <label class="privacy-checkbox-row"><input type="checkbox" name="lockOnHide" ${privacyLock.getLockOnHide() ? "checked" : ""}><span>Lock when switching apps or reopening</span></label>
+     <div class="privacy-settings-section">
+       <div class="privacy-settings-row">
+         <span><b>PIN passcode</b><small>${hasPin ? `${privacyLock.getPinLength()}-digit PIN active on this device` : "Unlock quickly with a 4 or 6 digit PIN"}</small></span>
+       </div>
+       <div class="privacy-settings-actions">
+         <button id="set-pin-btn" class="secondary" type="button">${hasPin ? "Change PIN" : "Set PIN"}</button>
+         ${hasPin ? '<button id="remove-pin-btn" class="danger-button" type="button">Remove PIN</button>' : ""}
+       </div>
+     </div>
+     <div class="privacy-settings-section">
+       <div class="privacy-settings-row">
+         <span><b>Face ID / Fingerprint</b><small>${hasBio ? "Enabled on this device" : bioSupported ? (hasPin ? "Ready to enable" : "Set a PIN first to enable biometrics") : "Requires HTTPS and a supported device"}</small></span>
+       </div>
+       <div class="privacy-settings-actions">
+         ${hasBio
+           ? '<button id="toggle-bio-btn" class="danger-button" type="button">Disable Face ID / Fingerprint</button>'
+           : `<button id="toggle-bio-btn" class="secondary" type="button" ${bioSupported && hasPin ? "" : "disabled"}>Enable Face ID / Fingerprint</button>`}
+       </div>
+     </div>`,
+    async (values) => {
+      privacyLock.setIdleMinutes(values.minutes);
+      privacyLock.setLockOnHide(Boolean(values.lockOnHide));
+      render();
+      notify("Privacy lock updated.", "success");
+    });
+  const dialog = $("#dlg");
+  dialog.querySelector("#set-pin-btn")?.addEventListener("click", () => openPinSetupDialog());
+  dialog.querySelector("#remove-pin-btn")?.addEventListener("click", () => {
+    privacyLock.removePin();
+    render();
+    openPrivacyLockDialog();
+    notify("PIN passcode removed.", "success");
+  });
+  dialog.querySelector("#toggle-bio-btn")?.addEventListener("click", async (event) => {
+    const btn = event.currentTarget;
+    const errorEl = dialog.querySelector(".form-error");
+    if (errorEl) errorEl.textContent = "";
+    if (privacyLock.hasBiometrics()) {
+      privacyLock.disableBiometrics();
+      render();
+      openPrivacyLockDialog();
+      notify("Face ID / Fingerprint disabled.", "success");
+      return;
+    }
+    try {
+      await runButtonAction(btn, "Verifying…", () => privacyLock.enableBiometrics());
+      render();
+      openPrivacyLockDialog();
+      notify("Face ID / Fingerprint enabled!", "success");
+    } catch (error) {
+      if (errorEl) errorEl.textContent = error?.message || "Could not enable biometrics.";
+    }
+  });
+}
+
 document.addEventListener("click", async (event) => {
   if ($("#add")?.getAttribute("aria-expanded") === "true" && !event.target.closest("#add-control")) {
     setAddMenuOpen(false);
@@ -1560,12 +1644,7 @@ document.addEventListener("click", async (event) => {
     switchThemeWithRipple(values.theme, button);
     notify("Theme updated.", "success");
   });
-  if (button.id === "privacy-lock-settings") ask("Privacy lock", `<label><small>Lock after inactivity</small><select name="minutes">${options([["0", "Off"], ["1", "1 minute"], ["5", "5 minutes"], ["15", "15 minutes"]], String(privacyLock.getIdleMinutes()))}</select></label>
-    <small>Masruf locks after the selected idle time. Reloading or switching apps does not force a lock.</small>`, async (values) => {
-      privacyLock.setIdleMinutes(values.minutes);
-      render();
-      notify(Number(values.minutes) ? "Privacy lock updated." : "Privacy lock turned off.", "success");
-    });
+  if (button.id === "privacy-lock-settings") openPrivacyLockDialog();
   if (button.id === "hero-limit") {
     const convertedLimit = convertAmount(state.limit, state.limitCurrency || "PKR");
     const limitInputCurrency = convertedLimit === null ? (state.limitCurrency || "PKR") : state.displayCurrency;
